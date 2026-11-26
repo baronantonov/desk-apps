@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="desk-apps logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222222"/>
+      <stop offset="100%" stop-color="#141414"/>
+    </linearGradient>
+    <linearGradient id="mintGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="coralGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Swiss Squircle -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bgGrad)" stroke="#2F2F2F" stroke-width="6"/>
+
+  <!-- Subtle Swiss Hairline Grid -->
+  <g stroke="#262626" stroke-width="1.5">
+    <line x1="128" y1="48" x2="128" y2="464"/>
+    <line x1="256" y1="48" x2="256" y2="464"/>
+    <line x1="384" y1="48" x2="384" y2="464"/>
+    <line x1="48" y1="128" x2="464" y2="128"/>
+    <line x1="48" y1="256" x2="464" y2="256"/>
+    <line x1="48" y1="384" x2="464" y2="384"/>
+  </g>
+
+  <!-- Back Window Layer (Tier 3 / Native Frame) -->
+  <rect x="136" y="96" width="276" height="236" rx="28" fill="#232323" stroke="#3A3A3A" stroke-width="5"/>
+  <path d="M 136 124 Q 136 96 164 96 L 384 96 Q 412 96 412 124 L 412 142 L 136 142 Z" fill="#2B2B2B"/>
+  <circle cx="166" cy="119" r="6" fill="#FB7185"/>
+  <circle cx="188" cy="119" r="6" fill="#52525B"/>
+  <circle cx="210" cy="119" r="6" fill="#34D399"/>
+
+  <!-- Middle Accent Plane (Coral Bar / Sidecar Layer) -->
+  <rect x="116" y="142" width="276" height="236" rx="28" fill="#1D1D1D" stroke="url(#coralGrad)" stroke-width="5"/>
+
+  <!-- Front Window Layer (Primary App Surface) -->
+  <rect x="96" y="180" width="276" height="236" rx="28" fill="#161616" stroke="#E4E4E7" stroke-width="5"/>
+
+  <!-- Front Window Headerbar -->
+  <path d="M 96 208 Q 96 180 124 180 L 344 180 Q 372 180 372 208 L 372 232 L 96 232 Z" fill="#242424"/>
+  <line x1="96" y1="232" x2="372" y2="232" stroke="#323232" stroke-width="3"/>
+
+  <!-- Minimalist Window Controls -->
+  <circle cx="128" cy="206" r="7" fill="#FB7185"/>
+  <circle cx="152" cy="206" r="7" fill="#3F3F46"/>
+  <circle cx="176" cy="206" r="7" fill="#34D399"/>
+
+  <!-- Mint Geometric Spark / Prompt-to-App Core -->
+  <rect x="128" y="264" width="120" height="22" rx="11" fill="url(#mintGrad)"/>
+  <rect x="128" y="302" width="212" height="16" rx="8" fill="#2E2E2E"/>
+  <rect x="128" y="332" width="164" height="16" rx="8" fill="#262626"/>
+
+  <!-- Coral Action Pill / Native Anchor -->
+  <rect x="268" y="264" width="72" height="22" rx="11" fill="url(#coralGrad)"/>
+
+  <!-- Bottom-right Precision Corner Bracket -->
+  <path d="M 314 378 L 340 378 L 340 352" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
