@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/baronantonov/desk-apps/security/advisories/new
+    about: Please do NOT open public issues for security bugs. Use Private Vulnerability Reporting per SECURITY.md.
+  - name: Documentation & Architecture
+    url: https://github.com/baronantonov/desk-apps/blob/main/docs/architecture.md
+    about: Read the two-layer architecture, 3-Tier Auto-Router, and Hash Guard docs before filing an issue.

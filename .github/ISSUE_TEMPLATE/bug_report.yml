@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a bug in desk-app CLI, desk-runtime, or platform drivers
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please run `desk-app doctor --json` and paste the output below so we can diagnose your environment quickly.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected to happen.
+      placeholder: e.g., App window opened blank on Ubuntu Wayland or Tier 2 sidecar failed to start.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Commands or manifest/app structure that trigger the issue.
+      placeholder: |
+        1. desk-app validate ./my-app --json
+        2. desk-app install ./my-app --json
+        3. desk-app run my-app
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Ubuntu / Linux (Wayland)
+        - Ubuntu / Linux (X11)
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows 11
+        - Windows 10
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`desk-app doctor --json` output"
+      description: Paste the JSON output from `desk-app doctor --json` (contains no API keys or secrets).
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (optional)
+      description: Output from `desk-app logs <id> --lines 50` if an installed app failed.
+      render: text

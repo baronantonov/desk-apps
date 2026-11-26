@@ -1,0 +1,32 @@
+name: Feature Request
+description: Propose a new capability, platform enhancement, or SDK method
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow or desktop micro-app capability is currently missing or awkward?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the CLI flag, manifest field, SDK API, or platform behavior you'd like to see.
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Relevant Layer / Tier
+      options:
+        - Control Plane (desk-app Python CLI / Local AI Bridge)
+        - Execution Plane (desk-runtime Rust / Tauri v2)
+        - JavaScript SDK (window.DeskApp)
+        - Platform Drivers (Linux / macOS / Windows)
+        - Agent Skill (skills/install-as-app)
+        - Documentation / Other
+    validations:
+      required: false

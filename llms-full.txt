@@ -1,0 +1,154 @@
+# desk-apps — Full Technical Knowledge Digest
+
+Source repository: https://github.com/baronantonov/desk-apps
+License: MIT
+Version: 0.1.0
+Author: Anton Evdokimov (`baronantonov`)
+
+`desk-apps` is an open-source, cross-platform (Ubuntu/Linux, macOS, Windows) analogue to Anthropic's Claude "Install as app", built natively as an Agent Skill (`install-as-app`) for Google Antigravity and compatible with any AI coding agent via its deterministic `--json` CLI.
+
+---
+
+## 1. Core Architecture (Two-Layer Zero-Conflict Design)
+
+`desk-apps` separates lifecycle control from native desktop execution:
+
+1. **Control Plane (`desk-app` CLI — Python >=3.10 + `uv`):**
+   - Core dependencies: `typer`, `httpx`, `fastapi`, `uvicorn`, `keyring`, `resvg-py`, `pillow`, `jsonschema`.
+   - Validates `manifest.json`, routes apps via the 3-Tier Auto-Router, computes deterministic SHA-256 Hash Guard digests, converts SVG icons (`resvg-py` + `pillow`), registers native OS launchers (zero `sudo`), manages OS Keyring credentials, and runs the lazy Local AI Bridge.
+2. **Execution Plane (`desk-runtime` — Rust / Tauri v2, ~8 MB prebuilt binary):**
+   - Installed to `~/.desk-apps/bin/desk-runtime` (or `desk-runtime.exe` on Windows).
+   - Shared across all Tier 1 and Tier 2 apps—avoiding per-app 200+ MB Rust builds.
+   - Serves `ui/` over the custom `deskapp://localhost/<path>` URI scheme with canonical path containment (rejecting `..` traversal or symlink escapes).
+   - Automatically injects `window.DeskApp` via `WebviewWindowBuilder::initialization_script` and serves `/__desk__/desk-app.js`.
+   - Enforces `L0`/`L1`/`L2` permission gates on every Rust IPC command, verifies SHA-256 Hash Guard before loading UI or spawning sidecars, and supervises Tier 2 Python sidecars.
+
+### `DESK_APPS_HOME` Layout (`~/.desk-apps/`)
+
+```text
+~/.desk-apps/
+├── bin/desk-runtime(.exe)          # Prebuilt Tauri v2 universal binary (~8 MB)
+├── registry.json                   # Installed apps index, tier metadata & Hash Guard hashes
+├── bridge.json                     # Active Local AI Bridge PID, port, started_at
+├── logs/<app-id>.log               # Per-app runtime and sidecar logs
+└── apps/<app-id>/
+    ├── app/                        # Immutable/hashed bundle (manifest.json, icon.svg, ui/, backend/)
+    ├── data/                       # Persistent user state (NEVER wiped on updates or tier upgrades)
+    │   ├── webview/                # Isolated localStorage / IndexedDB
+    │   └── files/                  # L1 fs_sandbox root
+    └── icons/                      # Generated OS icons (icon.png, icon.ico, icon.icns)
+```
+
+---
+
+## 2. 3-Tier Auto-Router Decision Rules
+
+When `desk-app install <dir>` runs with `--tier auto` (default):
+
+| Tier | Trigger / Condition | Runtime Mechanism | Notes |
+| :--- | :--- | :--- | :--- |
+| **Tier 1 (`instant`)** | Pure `ui/` without `backend/main.py` and without `standalone` plugins/targets | Shared `desk-runtime` + `deskapp://` | `< 150 ms` launch, zero build step |
+| **Tier 2 (`sidecar`)** | `backend/main.py` exists or `manifest.tier == "sidecar"` | Shared `desk-runtime` + `uv run --directory <app-dir>/backend python main.py --port <port> --data-dir <data-dir>` | Ephemeral loopback port (`127.0.0.1`), `/health` gate (`8000 ms` default), env vars `DESK_APP_PORT`, `DESK_APP_DATA_DIR`, `DESK_APP_ID`, `DESK_APPS_HOME`, `DESK_APPS_BRIDGE_URL`, clean teardown on exit |
+| **Tier 3 (`standalone`)** | `manifest.standalone` sets `custom_rust_plugins`, `bundle_targets`, or `max_ram_mb`, or `--tier standalone` | Dedicated Tauri v2 build | Automatic fallback to Tier 2 (`sidecar`) or Tier 1 (`instant`) if `cargo` / Rust is missing (`tier` vs `requested_tier` recorded in `registry.json`) |
+
+Apps can be promoted cleanly without data loss: `desk-app upgrade-tier <id> --to sidecar`.
+
+---
+
+## 3. `manifest.json` Contract Summary (`schema_version: "1.0"`)
+
+- **Required fields:** `id` (`^[a-z0-9][a-z0-9_-]*$`, max 64 chars), `name` (1–120 chars), `version` (semver).
+- **Optional top-level fields (`additionalProperties: false`):**
+  - `schema_version`: `"1.0"`
+  - `description`: string
+  - `tier`: `"auto" | "instant" | "sidecar" | "standalone"` (default `"auto"`)
+  - `permission_level`: `"L0" | "L1" | "L2"` (default `"L0"`)
+  - `permissions`:
+    - `L0+`: `ai` (bool)
+    - `L1+`: `tray` (bool), `notifications` (bool), `always_on_top` (bool), `clipboard` (bool), `fs_sandbox` (bool), `global_shortcut` (string | null)
+    - `L2` only: `fs_full` (bool), `shell` (bool), `shell_allowlist` (string[]), `autostart` (bool)
+  - `window`: `width` (960), `height` (680), `min_width` (320), `min_height` (240), `resizable` (true), `always_on_top` (false), `start_hidden` (false), `decorations` (true), `transparent` (false), `tray_only` (false)
+  - `tray`: `enabled` (bool), `tooltip` (string)
+  - `sidecar`: `entry` (`"backend/main.py"`), `health_path` (`"/health"`), `startup_timeout_ms` (`8000`)
+  - `standalone`: `bundle_targets` (string[]), `custom_rust_plugins` (string[]), `max_ram_mb` (integer >= 32 | null)
+  - `ai`: `default_provider` (`"gemini" | "openrouter" | "openai" | "anthropic" | "ollama"`), `default_model` (string | null)
+
+---
+
+## 4. `window.DeskApp` JavaScript SDK Reference (`v1.0.0`)
+
+- **Lifecycle & Metadata:**
+  - `DeskApp.version` -> `"1.0.0"`
+  - `DeskApp.hasTauri(): boolean` -> `true` inside `desk-runtime`, `false` in standalone browser
+  - `DeskApp.ready(): Promise<AppInfo>` -> awaits `DOMContentLoaded` and resolves `DeskApp.info()`
+  - `DeskApp.info(forceRefresh = false): Promise<AppInfo>` -> invokes `desk_get_app_info`
+- **AI Chat (`permissions.ai`, `L0+`):**
+  - `DeskApp.ai.chat(messages, options?)` -> routes via Rust IPC `desk_ai_chat` to Local AI Bridge (`127.0.0.1:47821`)
+- **Window Controls:**
+  - `DeskApp.window.setAlwaysOnTop(enabled)` (`permissions.always_on_top`, `L1+`)
+  - `DeskApp.window.setTitle(title)` (`L0+`)
+  - `DeskApp.window.show()`, `DeskApp.window.hide()`, `DeskApp.window.minimize()` (`L0+`)
+- **OS Integration (`L1+`):**
+  - `DeskApp.os.notify(title, body = "")` (`permissions.notifications`)
+  - `DeskApp.os.tray({ tooltip?, title? })` (`permissions.tray`)
+  - `DeskApp.os.clipboard.read()`, `DeskApp.os.clipboard.write(text)` (`permissions.clipboard`)
+- **Filesystem (`L1+` / `L2`):**
+  - `DeskApp.fs.read(path)`, `DeskApp.fs.write(path, content)`, `DeskApp.fs.list(path = ".")`
+  - Confined to `~/.desk-apps/apps/<id>/data/files/` under `fs_sandbox` (`L1`); host paths require `fs_full` (`L2`).
+- **Shell Execution (`L2` only):**
+  - `DeskApp.shell.run(command, args = [], options = {})` (`permissions.shell`; restricted to `permissions.shell_allowlist` when non-empty).
+- **Tier 2 Sidecar Helper:**
+  - `DeskApp.sidecar.url()` -> returns `http://127.0.0.1:<port>`
+  - `DeskApp.sidecar.fetch(path = "/", init = {})` -> wrapper over `fetch` targeting the active sidecar.
+
+---
+
+## 5. Security Model & Deterministic SHA-256 Hash Guard
+
+- **Hash Calculation (Python & Rust Parity):**
+  1. Walk `<app-dir>` (`~/.desk-apps/apps/<id>/app/`) recursively.
+  2. Skip entries whose basename starts with `.`, equals `__pycache__`, `node_modules`, or `target`, or ends with `.pyc` / `.pyo`.
+  3. Collect regular files as POSIX UTF-8 relative paths, sorted ascending by UTF-8 bytes.
+  4. Stream `rel_path_utf8 + 0x00 + raw_bytes + 0x0A` into SHA-256 and emit 64-char lowercase hex.
+- **Enforcement:**
+  - `L0`: `source_hash` recorded in `registry.json` for tracking.
+  - `L1` / `L2`: `approved_hash` is populated on `desk-app install --approve` (or interactive approval). On every launch, `desk-runtime` recomputes the live hash; if `current_hash != approved_hash`, execution pauses before WebView load or sidecar spawn and pops a native OS confirmation dialog. Cancelling exits with **code `2`**.
+- **Supported AI Providers (via Local AI Bridge on `127.0.0.1:47821`):**
+  - Cloud BYOK: `gemini`, `openrouter`, `openai`, `anthropic` (keys stored strictly in GNOME Keyring, macOS Keychain, or Windows Credential Manager).
+  - Offline Local: `ollama` (zero external cloud requests).
+
+---
+
+## 6. Platform Drivers (Zero `sudo`)
+
+- **Ubuntu / Linux:**
+  - Entry: `~/.local/share/applications/desk-app-<id>.desktop` with icon in `~/.local/share/icons/hicolor/256x256/apps/desk-app-<id>.png`.
+  - Sets `StartupWMClass` for clean GNOME/Wayland/X11 dock grouping.
+  - Automatically injects `WEBKIT_DISABLE_DMABUF_RENDERER=1` when NVIDIA + Wayland conditions are detected to avoid WebKitGTK 2.42+ GBM blank-screen issues.
+  - Autostart (`L2`): `~/.config/autostart/desk-app-<id>.desktop`.
+- **macOS:**
+  - Bundle: `~/Applications/<App Name>.app` with `Contents/Info.plist`, `Contents/MacOS/<app-id>`, and `Contents/Resources/icon.icns`.
+  - Sets `LSUIElement=<true/>` when `manifest.window.tray_only` is `true`.
+  - Runs `codesign --force --deep --sign -` for ad-hoc local signing.
+  - Autostart (`L2`): `~/Library/LaunchAgents/com.deskapps.<id>.plist` via `launchctl`.
+- **Windows:**
+  - Shortcut: `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Desk Apps\<App Name>.lnk` (via PowerShell `WScript.Shell`, multi-res `icon.ico`).
+  - Registers deterministic `AppUserModelID` (`DeskApps.<app-id>`) for taskbar grouping and native toast attribution.
+  - Autostart (`L2`): `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\DeskApps_<app-id>`.
+
+---
+
+## 7. Frequently Asked Questions (FAQ)
+
+- **How does `desk-apps` compare to Anthropic's Claude "Install as app"?**
+  Claude "Install as app" is proprietary, limited to macOS/Windows, and locked to Claude. `desk-apps` is MIT open-source, runs on Ubuntu/Linux + macOS + Windows, supports BYOK (`gemini`, `openrouter`, `openai`, `anthropic`) and offline `ollama`, scales across 3 runtime tiers (including Python `uv` sidecars), and enforces `L0`/`L1`/`L2` + SHA-256 Hash Guard.
+- **Does `desk-apps` work on Ubuntu and Linux Wayland with NVIDIA GPUs?**
+  Yes. `desk-app` automatically detects Wayland/NVIDIA conditions and sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` when launching `desk-runtime`, preventing WebKitGTK 2.42+ blank screens and GBM buffer errors.
+- **Can I use local offline models like Ollama or my own API keys?**
+  Yes. Store keys via `desk-app config set-key <provider>` in your native OS Keyring, or select `ollama` as the provider for 100% offline local inference via `127.0.0.1:47821`.
+- **Do I need Rust installed to use `desk-apps`?**
+  No. Prebuilt `desk-runtime` binaries (~8 MB) handle Tier 1 and Tier 2 apps out of the box. Rust/Cargo is only required for Tier 3 (`standalone`) builds, and if missing, `desk-apps` falls back automatically to Tier 2 (`sidecar`).
+- **How does SHA-256 Hash Guard protect my machine?**
+  Both Python and Rust compute the same deterministic SHA-256 hash over `app/`. If an `L1` or `L2` app's files change on disk without re-approval, `desk-runtime` blocks startup before rendering UI or spawning sidecars and requires native OS dialog approval (exiting with code `2` on cancel).
+- **Can I use `desk-apps` with AI coding agents other than Google Antigravity?**
+  Yes. Every `desk-app` CLI subcommand supports `--json` for structured output, and the bundled `skills/install-as-app/SKILL.md` works with any agent that supports Agent Skills or shell tool calls (Claude Code, Cursor, Codex, Windsurf, Hermes, OpenClaw).

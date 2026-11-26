@@ -17,6 +17,22 @@
 
 Turn any AI-generated widget, local FastAPI tool, or multi-window workflow straight from a Google Antigravity prompt into a real, isolated desktop application with native shortcuts, system tray integration, persistent local storage, and zero `sudo`.
 
+> [!NOTE]
+> **What is `desk-apps`? (Key Facts)**
+> - **Universal Binary:** Powered by a single `~8.2 MB` shared Tauri v2 native runner (`desk-runtime`) — no 200+ MB per-app Rust builds for Tier 1 or Tier 2 apps.
+> - **3 Operating Systems:** First-class zero-`sudo` registration on **Ubuntu/Linux** (`.desktop`), **macOS** (`.app`), and **Windows** (`.lnk`).
+> - **5 AI Providers:** Built-in Local AI Bridge (`127.0.0.1:47821`) supporting BYOK (**Gemini**, **OpenRouter**, **OpenAI**, **Anthropic**) via native OS Keyring + 100% offline **Ollama**.
+> - **3-Tier Auto-Router:** Automatically scales from `< 150 ms` Instant WebViews to `uv` Python sidecars to standalone Tauri v2 builds.
+> - **Security & License:** Strict `L0`/`L1`/`L2` capability gating + deterministic **SHA-256 Hash Guard** — **MIT Open Source**.
+
+---
+
+## Use Cases & Who It's For
+
+- **Looking for Claude "Install as app" on Ubuntu/Linux?** Get native `.desktop` launcher entries, GNOME dock `StartupWMClass` grouping, and automatic NVIDIA + Wayland WebKitGTK fixes without vendor lock-in.
+- **Turning Google Antigravity prototypes into real desktop tools:** Go straight from an Antigravity prompt (`install-as-app` skill) to a validated, signed/hashed desktop app with tray icons, global hotkeys, and persistent `data/`.
+- **Offline-first AI desktop utilities with Ollama:** Build private AI scratchpads, summarizers, and local Python SQLite/FastAPI tools that keep API keys in the OS Keyring or run completely offline via Ollama.
+
 ---
 
 ## Claude "Install as app" vs. `desk-apps` (Google Antigravity)
@@ -134,4 +150,27 @@ All commands support `--json` for deterministic agent and script integration:
 - [Security Policy](SECURITY.md) — Threat model, `L0`/`L1`/`L2` matrix, SHA-256 Hash Guard spec, vulnerability reporting
 - [Contributing Guide](CONTRIBUTING.md) — Local dev setup, `pytest` & `cargo test`, PR checklist
 - [Changelog](CHANGELOG.md) — Release history (`Keep a Changelog`)
+- [AI & LLM Index](llms.txt) — Structured `llms.txt` & [`llms-full.txt`](llms-full.txt) knowledge digest for AI search engines and coding agents
 - [MIT License](LICENSE)
+
+---
+
+## Frequently Asked Questions (FAQ)
+
+### 1. How does `desk-apps` compare to Anthropic's Claude "Install as app"?
+Claude "Install as app" is proprietary, limited to macOS/Windows, and locked to Claude. `desk-apps` is MIT open-source, runs natively on **Ubuntu/Linux, macOS, and Windows**, works with BYOK models (`gemini`, `openrouter`, `openai`, `anthropic`) and offline **Ollama**, scales across 3 tiers (including Python `uv` sidecars), and enforces `L0`/`L1`/`L2` permissions plus SHA-256 Hash Guard verification.
+
+### 2. Does `desk-apps` work on Ubuntu and Linux Wayland with NVIDIA GPUs?
+Yes. When launching `desk-runtime` on Linux systems running Wayland with NVIDIA drivers, `desk-app` automatically sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` to prevent WebKitGTK 2.42+ blank screens and GBM buffer errors, and writes `StartupWMClass` into `.desktop` files for clean GNOME dock grouping.
+
+### 3. Can I use local offline models like Ollama or my own Gemini/OpenAI/OpenRouter API keys?
+Yes. Store cloud keys safely via `desk-app config set-key <provider>` inside your native OS Keyring (GNOME Keyring, macOS Keychain, or Windows Credential Manager), or choose `ollama` for 100% offline local inference through the loopback Local AI Bridge (`127.0.0.1:47821`).
+
+### 4. Do I need Rust installed to use `desk-apps`?
+No. The prebuilt `~8.2 MB` `desk-runtime` binary powers all Tier 1 (Instant) and Tier 2 (`uv` Python Sidecar) apps with zero compilation. Rust/Cargo is only needed for Tier 3 (`standalone`) builds, and if it is absent, `desk-apps` falls back automatically to Tier 2 (`sidecar`).
+
+### 5. How does SHA-256 Hash Guard protect my machine from modified apps?
+Both `desk-app` (Python) and `desk-runtime` (Rust) compute an identical deterministic SHA-256 digest over every file inside `app/`. If an `L1` or `L2` app changes on disk without prior approval, `desk-runtime` halts before loading the WebView or spawning sidecars and displays a native OS confirmation prompt (exiting with code `2` if cancelled).
+
+### 6. Can I use `desk-apps` with other AI coding agents besides Google Antigravity?
+Yes. Every `desk-app` CLI command supports `--json` for structured machine-readable output, and the bundled [`skills/install-as-app/SKILL.md`](skills/install-as-app/SKILL.md) follows the standard Agent Skills format compatible with Claude Code, Cursor, Codex, Windsurf, Hermes, and OpenClaw.

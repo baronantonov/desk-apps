@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use desk-apps in your research, tooling, or agent workflows, please cite it using this metadata."
+title: "desk-apps: Cross-Platform Native Desktop Runtime & 3-Tier Router for AI Micro-Apps"
+version: 0.1.0
+license: MIT
+type: software
+authors:
+  - family-names: Evdokimov
+    given-names: Anton
+    alias: baronantonov
+    email: baronantonov@gmail.com
+repository-code: "https://github.com/baronantonov/desk-apps"
+url: "https://github.com/baronantonov/desk-apps"
+abstract: >-
+  desk-apps is an open-source (MIT), cross-platform (Ubuntu/Linux, macOS, Windows)
+  analogue to Anthropic's Claude "Install as app", purpose-built as an Agent Skill
+  for Google Antigravity. It combines a lean Python uv control plane (desk-app) with
+  a shared ~8 MB Tauri v2 universal binary (desk-runtime), 3-tier auto-scaling
+  (instant WebView, uv Python sidecar, standalone Tauri build), deterministic SHA-256
+  Hash Guard verification, L0/L1/L2 capability gating, OS Keyring secret isolation,
+  and a lazy Local AI Bridge supporting BYOK providers and offline Ollama models.
+keywords:
+  - google-antigravity
+  - install-as-app
+  - claude-artifacts
+  - agent-skills
+  - tauri-v2
+  - desktop-apps
+  - cross-platform
+  - ollama
+  - byok
+  - local-first
+  - ubuntu-linux
+  - macos
+  - windows
+  - ai-agents
+  - python-uv
+  - sha256-verification
