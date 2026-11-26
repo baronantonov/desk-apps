@@ -6,7 +6,7 @@
 
 - **Project:** `desk-apps` (`desk-app` CLI + `desk-runtime` binary)
 - **Repository:** https://github.com/baronantonov/desk-apps
-- **Author:** Anton Evdokimov (`baronantonov`)
+- **Author:** Aron Baronov (`baronantonov`)
 - **License:** MIT
 - **Primary Purpose:** Turn AI-generated HTML/JS widgets, local Python FastAPI tools, or multi-window utilities into native desktop applications (`~/.desk-apps/apps/<id>/`) with zero `sudo`.
 - **Execution Footprint:** Single shared prebuilt Tauri v2 Rust binary (`desk-runtime`, ~8 MB) serving Tier 1 & Tier 2 apps over `deskapp://`. No per-app 200+ MB Rust compilation required.

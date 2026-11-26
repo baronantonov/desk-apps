@@ -5,8 +5,8 @@ version: 0.1.0
 license: MIT
 type: software
 authors:
-  - family-names: Evdokimov
-    given-names: Anton
+  - family-names: Baronov
+    given-names: Aron
     alias: baronantonov
     email: baronantonov@gmail.com
 repository-code: "https://github.com/baronantonov/desk-apps"

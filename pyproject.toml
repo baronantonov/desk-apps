@@ -9,7 +9,7 @@ description = "Universal native desktop wrapper, 3-tier runtime router, and loca
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    { name = "Anton Evdokimov", email = "baronantonov@gmail.com" },
+    { name = "Aron Baronov", email = "baronantonov@gmail.com" },
 ]
 keywords = [
     "google-antigravity",
