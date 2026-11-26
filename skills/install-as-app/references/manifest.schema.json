@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/baronantonov/desk-apps/schemas/manifest.schema.json",
+  "title": "desk-apps Manifest",
+  "description": "Manifest specification for a desk-apps desktop micro-application.",
+  "type": "object",
+  "required": ["id", "name", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0"],
+      "default": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "description": {
+      "type": "string",
+      "default": ""
+    },
+    "tier": {
+      "type": "string",
+      "enum": ["auto", "instant", "sidecar", "standalone"],
+      "default": "auto"
+    },
+    "permission_level": {
+      "type": "string",
+      "enum": ["L0", "L1", "L2"],
+      "default": "L0"
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ai": { "type": "boolean", "default": false },
+        "tray": { "type": "boolean", "default": false },
+        "notifications": { "type": "boolean", "default": false },
+        "always_on_top": { "type": "boolean", "default": false },
+        "clipboard": { "type": "boolean", "default": false },
+        "fs_sandbox": { "type": "boolean", "default": false },
+        "global_shortcut": { "type": ["string", "null"], "default": null },
+        "fs_full": { "type": "boolean", "default": false },
+        "shell": { "type": "boolean", "default": false },
+        "shell_allowlist": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "autostart": { "type": "boolean", "default": false }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 100, "maximum": 16384, "default": 960 },
+        "height": { "type": "integer", "minimum": 100, "maximum": 16384, "default": 680 },
+        "min_width": { "type": "integer", "minimum": 100, "maximum": 16384, "default": 320 },
+        "min_height": { "type": "integer", "minimum": 100, "maximum": 16384, "default": 240 },
+        "resizable": { "type": "boolean", "default": true },
+        "always_on_top": { "type": "boolean", "default": false },
+        "start_hidden": { "type": "boolean", "default": false },
+        "decorations": { "type": "boolean", "default": true },
+        "transparent": { "type": "boolean", "default": false },
+        "tray_only": { "type": "boolean", "default": false }
+      }
+    },
+    "tray": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "tooltip": { "type": "string", "default": "" }
+      }
+    },
+    "sidecar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": { "type": "string", "minLength": 1, "default": "backend/main.py" },
+        "health_path": { "type": "string", "minLength": 1, "default": "/health" },
+        "startup_timeout_ms": { "type": "integer", "minimum": 500, "default": 8000 }
+      }
+    },
+    "standalone": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bundle_targets": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "custom_rust_plugins": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": []
+        },
+        "max_ram_mb": { "type": ["integer", "null"], "minimum": 32, "default": null }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default_provider": {
+          "type": "string",
+          "enum": ["gemini", "openrouter", "openai", "anthropic", "ollama"],
+          "default": "gemini"
+        },
+        "default_model": { "type": ["string", "null"], "default": null }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "quick-note",
+  "name": "Quick Note",
+  "version": "0.1.0",
+  "description": "Minimalist Tier 1 dark scratchpad with localStorage persistence and optional AI polish.",
+  "tier": "instant",
+  "permission_level": "L0",
+  "permissions": {
+    "ai": true
+  },
+  "window": {
+    "width": 520,
+    "height": 600,
+    "min_width": 360,
+    "min_height": 380,
+    "resizable": true
+  },
+  "ai": {
+    "default_provider": "gemini",
+    "default_model": null
+  }
+}

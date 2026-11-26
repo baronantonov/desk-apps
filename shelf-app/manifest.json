@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "app-shelf",
+  "name": "App Shelf",
+  "version": "0.1.0",
+  "description": "Built-in manager for installed desk-apps mini-apps, permissions, tiers, logs, and AI Bridge status.",
+  "tier": "sidecar",
+  "permission_level": "L2",
+  "permissions": {
+    "ai": false,
+    "tray": true,
+    "notifications": true,
+    "always_on_top": true,
+    "clipboard": false,
+    "fs_sandbox": false,
+    "global_shortcut": null,
+    "fs_full": false,
+    "shell": false,
+    "shell_allowlist": [],
+    "autostart": false
+  },
+  "window": {
+    "width": 980,
+    "height": 640,
+    "min_width": 720,
+    "min_height": 460,
+    "resizable": true,
+    "always_on_top": false,
+    "start_hidden": false,
+    "decorations": true,
+    "transparent": false,
+    "tray_only": false
+  },
+  "tray": {
+    "enabled": true,
+    "tooltip": "Desk Apps — App Shelf"
+  },
+  "sidecar": {
+    "entry": "backend/main.py",
+    "health_path": "/health",
+    "startup_timeout_ms": 8000
+  }
+}
