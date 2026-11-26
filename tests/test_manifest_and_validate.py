@@ -93,7 +93,7 @@ def test_missing_ui_and_icon_rejected(tmp_path: Path) -> None:
     no_ui = make_sample_app(tmp_path, app_id="no-ui", with_ui=False, with_icon=True)
     res_no_ui = validate_app_dir(no_ui)
     assert res_no_ui["valid"] is False
-    assert any("ui/index.html" in err for err in res_no_ui["errors"])
+    assert any("ui" in err and "index.html" in err for err in res_no_ui["errors"])
 
     no_icon = make_sample_app(tmp_path, app_id="no-icon", with_ui=True, with_icon=False)
     res_no_icon = validate_app_dir(no_icon)

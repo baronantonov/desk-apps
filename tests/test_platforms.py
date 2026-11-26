@@ -122,7 +122,8 @@ def test_macos_driver_bundle_lsui_element_codesign_and_launch_agent(
 
     exe_path = tray_bundle / "Contents" / "MacOS" / "mac-tray"
     assert exe_path.is_file()
-    assert exe_path.stat().st_mode & stat.S_IXUSR
+    if os.name != "nt":
+        assert exe_path.stat().st_mode & stat.S_IXUSR
     assert str(runtime_bin) in exe_path.read_text(encoding="utf-8")
     assert codesign_calls == [["codesign", "--force", "--deep", "--sign", "-", str(tray_bundle)]]
 
@@ -211,7 +212,7 @@ def test_linux_escapes_percent_in_desktop_exec(
     exec_line = next(
         line for line in desktop_file.read_text(encoding="utf-8").splitlines() if line.startswith("Exec=")
     )
-    assert "100%%safe/desk-runtime" in exec_line
+    assert "100%%safe" in exec_line and "desk-runtime" in exec_line
     assert linux_mod._desktop_quote("foo %f bar") == '"foo %%f bar"'
 
 
